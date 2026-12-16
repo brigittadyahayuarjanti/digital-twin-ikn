@@ -1,72 +1,86 @@
-# Digital Twin KIPP IKN
-
-Aplikasi WebGIS 3D (CesiumJS) — terrain DTM, orthophoto, bangunan LOD1, dan data real-time (Open-Meteo cuaca + kualitas udara, TomTom lalu lintas).
-
+# Digital Twin IKN — Kawasan Inti Pusat Pemerintahan
+ 
+Aplikasi WebGIS 3D berbasis **CesiumJS** untuk kawasan inti pusat pemerintahan Ibu Kota Nusantara (IKN): terrain, orthophoto, bangunan 3D, data lingkungan real-time, dan analisis spasial sederhana. Dibuat sebagai bagian dari tantangan KIPP IKN Digital Twin.
+ 
+**Demo:** https://digital-twin-ikn-ivory.vercel.app
+ 
 ## Fitur
-- Header + status data hidup, pencarian bangunan, bahasa ID/EN
-- Peta dasar: OSM / gelap / terang / polos
-- Layer: ortho, bangunan 3D, hillshade, slope, kontur, marker AQI, segmen lalu lintas
-- Legenda, tombol kamera (beranda, atas, miring, putar), alat ukur jarak, koordinat kursor
-- Grafik mini suhu dan PM2.5 (12 jam lalu s.d. 12 jam ke depan)
-- Popup bangunan (id, jenis, tinggi, elevasi dasar, puncak)
-
-## Cara jalan lokal
-1. Isi `config.js` (ionToken, Asset ID, tomtomKey, trafficPoint).
-2. Taruh `bangunan.geojson` (+ `kontur.geojson`) di folder `data/`.
-3. Terminal: `cd` ke folder ini, lalu `python -m http.server 8080`
-4. Buka http://localhost:8080 (tekan Ctrl+F5 setelah mengubah file).
-
-## Deploy
-Vercel (static). Tambahkan URL Vercel ke Allowed URLs token Cesium ion.
-Supaya key TomTom tidak terlihat publik: pakai `api/traffic.js`, set env `TOMTOM_KEY` di Vercel, lalu isi `trafficProxy: "/api/traffic"` dan kosongkan `tomtomKey`.
-
-## Catatan
-Datum vertikal LiDAR tidak diketahui (VERT_DATUM unknown); tinggi dianggap MSL. Bangunan = LOD1.
-Data © OpenStreetMap contributors, CARTO, Open-Meteo, TomTom, Cesium ion.
-
-## Cara paling mudah menjalankan
-Klik dua kali `jalankan.bat` (butuh Python di PATH; kalau gagal, buka Miniforge Prompt, `cd` ke folder ini, `python -m http.server 8080`).
-Di pojok kanan atas header harus ada label **v3**. Kalau tidak ada, browser masih membaca file lama (tutup semua tab, Ctrl+Shift+R).
-
-## LOD2 atap (prosedural)
-- Otomatis untuk SEMUA jenis bangunan yang hampir persegi panjang (tinggi < 40 m). Untuk membatasi hanya Hunian, tambahkan di config.js: atap: { semuaJenis: false, tinggiMaks: 15 }.
-- Atur manual lewat kolom baru `atap` di QGIS: `pelana`, `limas`, atau `datar` (lewati). Kosong = otomatis.
-- Hitungan bentuk ada di `atap.js` (fungsi murni, mudah dibaca). Kemiringan default 28 derajat.
-- Atap adalah perkiraan dari footprint, bukan hasil ukuran point cloud. Tulis begitu di laporan.
-
-## v5: data tambahan
-- Cuaca lanjutan (Open-Meteo): tekanan, tutupan awan, arah dan hembusan angin, peluang hujan, UV maks, matahari terbit/terbenam.
-- Gempa terbaru (BMKG): magnitudo, kedalaman, waktu, wilayah, jarak dari titik tengah. Wajib mencantumkan BMKG sebagai sumber.
-  Kalau browser memblokir (CORS), deploy ke Vercel dan isi `gempaProxy: "/api/gempa"` di config.js.
-- Data -> 3D: kecerahan langit mengikuti tutupan awan/hujan; panel Matahari mengatur pencahayaan dan jam (WITA). Bayangan berat untuk laptop lemah, nyalakan seperlunya.
-
-## v6: IKN hidup (hidup.js)
-- Tur otomatis: kamera terbang mengelilingi 6 bangunan tertinggi (klik lagi untuk berhenti).
-- Siklus hari: jam matahari berjalan otomatis (menyalakan pencahayaan).
-- Kendaraan simulasi: titik bergerak di jalan OSM (Overpass API). INI ILUSTRASI, bukan data kendaraan nyata; kecepatannya diskalakan dengan rasio kecepatan TomTom bila ada. Tulis begitu di laporan dan video.
-- Warna bangunan menurut jenis atau menurut tinggi (dengan legenda gradien).
-- Tooltip nama dan tinggi saat kursor di atas bangunan, jam WITA di header.
-- Opsional di config.js: kendaraan: { jumlah: 50 }
-- Semua fitur ini ada di hidup.js; kalau error, aplikasi utama tetap jalan (cek Console).
-
-## v7: lalu lintas semua jalan
-- Layer "Lalu lintas semua jalan" memakai TomTom Raster Flow Tiles (warna per ruas: hijau lancar, kuning/merah padat). Hanya ruas yang punya data TomTom yang berwarna.
-- Saat deploy: pakai proxy tile supaya key tersembunyi dan hasil di-cache: di config.js isi `tileProxy: "/api/tomtomTile"` dan kosongkan `tomtomKey`.
-- Zoom panggilan segmen sudah 16 (bukan 10).
-
-## v8 — Jalan & lalu lintas
-Field opsional di config.js (kosong = fitur tidak aktif, aplikasi tetap jalan):
-Jaringan jalan OSM selalu tampil tanpa key. Kendaraan di hidup.js adalah simulasi (ilustrasi).
-
-## v9
-- Kendaraan simulasi sekarang model 3D mobil & motor (folder `models/`), menghadap arah jalan. Tetap ILUSTRASI. Opsional di config.js: `kendaraan: { jumlah: 50, porsiMotor: 0.4 }`.
-- `tambahan.js`: data API tanpa key.
-  - Gempa sekitar IKN dari USGS (radius & hari bisa diatur: `gempaRadiusKm`, `gempaHari`, `gempaMinMag` di config.js), dengan titik di peta.
-  - Hujan 7 hari terakhir & prakiraan 7 hari (Open-Meteo), debit sungai model GloFAS (Open-Meteo Flood API; estimasi model, bukan peringatan resmi).
-- Semua data cuaca, udara, gempa BMKG, USGS, hujan, banjir memakai API langsung dari browser.
-
-## v20 — tab "Analisis" (panel kanan)
-- **Analisis bangunan:** warna menurut tinggi; jam sinar matahari langsung di atap (halangan = bangunan lain, hari ini); simulasi banjir (muka air naik dari titik terendah, hitung bangunan terdampak & luas genangan; model sederhana, ilustrasi).
-- **Profil & ukur:** profil elevasi (grafik, kemiringan rata-rata/maks, geser kursor di grafik untuk melihat titiknya di peta), ukur luas, beda tinggi (klik tanah lalu atap).
-- **Lainnya:** cuaca & jam otomatis (hujan/kabut/petir/awan dari Open-Meteo), bandingkan ortho ↔ peta dasar (geser), foto peta PNG.
-- Lampu rumah malam: `jendela.js`. Bayangan gedung: centang "Bayangan" di panel kiri.
+ 
+### Data spasial
+- Terrain DTM, orthophoto, hillshade, slope, dan kontur (dari Cesium ion dan data lokal)
+- Bangunan 3D dengan atribut: id, nama, jenis, tinggi, elevasi dasar; popup saat diklik
+- Atap prosedural (LOD2 perkiraan): pelana atau limas dihitung otomatis dari footprint
+ 
+### Data real-time
+- Cuaca dan kualitas udara: Open-Meteo (suhu, kelembapan, angin, hujan, tekanan, tutupan awan, UV, PM2.5); grafik mini 12 jam lalu s.d. 12 jam ke depan
+- Lalu lintas: TomTom (kecepatan segmen) dan tile arus lalu lintas
+- Gempa: BMKG dan USGS (sekitar IKN)
+- Hujan 7 hari terakhir dan prakiraan 7 hari; debit sungai model GloFAS (Open-Meteo Flood API; estimasi model, bukan peringatan resmi)
+ 
+### Analisis (tab "Analisis")
+- Warna bangunan menurut tinggi
+- Jam sinar matahari langsung di atap (halangan = bangunan lain, untuk hari ini)
+- Simulasi banjir: muka air dinaikkan dari titik terendah terrain (DTM), dihitung jumlah bangunan terdampak dan luas genangan. Model sederhana (bathtub), hanya ilustrasi
+- Profil elevasi (kemiringan rata-rata dan maksimum), ukur luas, beda tinggi
+- Bandingkan orthophoto dengan peta dasar (geser) dan simpan foto peta PNG
+ 
+### Visual dan interaksi
+- Peta dasar: OSM, gelap, terang, polos
+- Pencahayaan matahari, siklus hari, bayangan, dan lampu jendela malam hari
+- Tur otomatis kamera, pencarian bangunan, bahasa ID/EN, alat ukur jarak, koordinat kursor
+- Kendaraan simulasi (model 3D mobil dan motor) bergerak di jaringan jalan OSM. **Ini ilustrasi, bukan data kendaraan nyata**
+ 
+## Menjalankan di komputer sendiri
+1. Isi `config.js`: `ionToken` (token Cesium ion) dan Asset ID.
+2. Buat `config.lokal.js` (tidak ikut Git, sudah ada di `.gitignore`) untuk key rahasia:
+   ```js
+   Object.assign(CONFIG, {
+     tomtomKey: "KEY_TOMTOM_KAMU",
+     trafficProxy: "",
+     tileProxy: "",
+     gempaProxy: ""
+   });
+   ```
+3. Taruh `bangunan.geojson` (dan opsional `kontur.geojson`) di folder `data/`.
+4. Jalankan server lokal dari folder ini: `python -m http.server 8080`, atau klik dua kali `jalankan.bat`.
+5. Buka http://localhost:8080 lalu tekan Ctrl+Shift+R setelah mengubah file.
+ 
+## Deploy (Vercel)
+1. Push repo ke GitHub, lalu impor di Vercel (preset **Other**).
+2. Di **Settings → Environment Variables**, tambahkan `TOMTOM_KEY`.
+3. Di `config.js`, kosongkan `tomtomKey` dan isi `trafficProxy: "/api/traffic"`, `tileProxy: "/api/tomtomTile"`, `gempaProxy: "/api/gempa"`. Proxy ada di folder `api/` sehingga key tidak terlihat di browser.
+4. Tambahkan alamat Vercel ke **Allowed URLs** token Cesium ion (alamat persis, tanpa garis miring di akhir).
+ 
+## Keamanan
+- Jangan menaruh key TomTom atau key lain di `config.js` maupun repo.
+- Token Cesium ion memang terlihat di browser, jadi batasi dengan scope `assets:read` dan Allowed URLs.
+ 
+## Struktur singkat
+| Berkas | Fungsi |
+|---|---|
+| `index.html`, `style.css` | Halaman dan tampilan |
+| `config.js` | Pengaturan (aman untuk dipublikasikan) |
+| `app.js` | Aplikasi utama: peta, layer, panel data real-time |
+| `atap.js` | Hitungan bentuk atap prosedural |
+| `hidup.js`, `simulasi.js`, `surya.js`, `jendela.js` | Tur, kendaraan, matahari, lampu jendela |
+| `tambahan.js`, `fitur.js` | Data tambahan (USGS, hujan, debit sungai) dan fitur pendukung |
+| `analisis.js` | Tab Analisis (banjir, sinar matahari, profil, ukur) |
+| `api/` | Proxy Vercel untuk TomTom dan BMKG |
+| `data/` | Data hasil olahan (`bangunan.geojson`) |
+| `models/` | Model 3D kendaraan |
+ 
+## Atap prosedural
+- Otomatis untuk bangunan yang hampir persegi panjang dengan tinggi di bawah 40 m. Bisa diatur lewat `atap: { semuaJenis, tinggiMaks }` di `config.js`.
+- Bisa ditentukan manual lewat kolom `atap` di data (`pelana`, `limas`, atau `datar`); kosong berarti otomatis.
+- Atap adalah perkiraan dari footprint, bukan hasil ukur point cloud.
+ 
+## Keterbatasan
+- Datum vertikal LiDAR tidak diketahui (`VERT_DATUM unknown`); tinggi dianggap MSL.
+- Atap bangunan adalah estimasi, bukan hasil ukur.
+- Kendaraan di peta adalah simulasi.
+- Data lalu lintas TomTom di area IKN tipis; hanya ruas yang punya data yang berwarna.
+- Simulasi banjir adalah model sederhana tanpa aliran air, hujan, atau kapasitas sungai.
+- Bayangan bangunan berat untuk laptop dengan spesifikasi rendah; nyalakan seperlunya.
+ 
+## Sumber data
+Data © OpenStreetMap contributors, CARTO, Open-Meteo, TomTom, BMKG, USGS, Cesium ion.
