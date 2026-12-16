@@ -1,0 +1,17 @@
+# Data mentah & hasil antara — JANGAN masuk Git (terlalu besar)
+*.laz
+*.las
+*.ecw
+*.eww
+tiles/
+classified/
+raster/
+*.tif
+*.tiff
+*.vrt
+tmp_pipeline.json
+.vercel
+.DS_Store
+
+# Key lokal (jangan di-push)
+config.lokal.js

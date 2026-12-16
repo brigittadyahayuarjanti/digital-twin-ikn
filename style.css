@@ -1,0 +1,59 @@
+:root{--bg:#fbf8f0;--bd:#e3dac4;--tx:#231b0f;--mut:#6f6450;--ac:#6b4f1d;--hd:#17120b;--emas:#c9a45c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--tx);background:#17120b}
+#cesiumContainer{position:absolute;inset:0}.cesium-viewer-bottom{display:none}
+#topbar{position:absolute;inset:0 0 auto;height:60px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--hd);color:#f1dfb4;border-bottom:3px solid var(--emas);z-index:10}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:38px;height:38px}
+.title{font-weight:700;font-size:17px}.subtitle{font-size:12px;color:#b7a883}
+.search{flex:1;max-width:320px;margin-left:auto}
+.search input{width:100%;padding:8px 12px;border-radius:6px;border:0;background:#fff;color:var(--tx);font:inherit;font-size:13px}
+.right{display:flex;align-items:center;gap:14px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px}.pill b{font-weight:500}
+.pill i{width:7px;height:7px;border-radius:50%;background:#facc15}.pill.ok i{background:#5fd38d}.pill.err i{background:#f87171}
+.panel{position:absolute;z-index:5;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;font-size:13px}
+.panel h3{margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--bd);font-size:13px;font-weight:700;color:var(--ac)}
+.panel h3:first-child{margin-top:0;padding-top:0;border:0}
+#panelKiri{top:74px;left:14px;width:240px;max-height:calc(100% - 134px);overflow:auto}
+#panelKanan{top:74px;right:14px;width:290px;max-height:calc(100% - 134px);overflow:auto}
+#panelKiri h3.lipat{cursor:pointer;display:flex;justify-content:space-between}
+h3.lipat::after{content:"−"}h3.lipat.tutup::after{content:"+"}
+#panelKiri.sembunyi{display:none}
+#legenda{position:static;border:0;padding:0;background:none;width:auto}
+label{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}input{accent-color:var(--ac)}
+.row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px}.row input[type=range]{flex:1;min-width:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.seg button,.chip,select{border:1px solid var(--bd);background:#fff;color:var(--tx);padding:6px 9px;border-radius:6px;cursor:pointer;font:500 12px "Plus Jakarta Sans",system-ui,sans-serif}
+.seg button.on,.chip.on{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.muted{color:var(--mut);font-size:12px;margin-top:6px}
+#tab{display:grid;grid-template-columns:repeat(4,auto);border-bottom:1px solid var(--bd);margin-bottom:4px}
+#tab button{border:0;background:none;padding:7px 2px;font:600 12px "Plus Jakarta Sans",system-ui,sans-serif;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+#tab button.on{color:var(--ac);border-color:var(--emas)}
+.card{padding:12px 0;border-bottom:1px solid var(--bd)}
+.card-h{display:flex;justify-content:space-between;font-weight:700;margin-bottom:8px}.card-h small{color:var(--mut);font-weight:400}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid small{display:block;color:var(--mut);font-size:11px}
+.grid b{font-size:17px;font-variant-numeric:tabular-nums}
+.spark{width:100%;height:40px;margin-top:8px}.cap{display:block;color:var(--mut);font-size:11px;margin-top:4px}
+.jam{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:11px;color:var(--mut)}.jam b{display:block;color:var(--tx);font-size:14px}
+.foot{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding-top:10px}
+.lg{display:flex;align-items:center;gap:8px;padding:2px 0}.lg i{width:12px;height:12px;border-radius:2px}
+.ramp .bar{height:10px;margin-top:4px;background:linear-gradient(90deg,#ffffb2,#fecc5c,#fd8d3c,#f03b20,#bd0026)}
+.bar-l{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+#kamera{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:5;background:var(--bg);padding:6px;border-radius:8px;white-space:nowrap}
+#koord{position:absolute;bottom:14px;right:14px;z-index:5;font-size:11px;color:var(--mut);background:var(--bg);padding:4px 8px;border-radius:6px}
+#koord:empty{display:none}
+.cesium-infoBox{top:74px;right:314px}.cesium-infoBox-defaultTable th{white-space:nowrap}
+.arrow{display:inline-block;color:var(--ac)}
+@media(max-width:900px){#panelKanan{display:none}.subtitle,#jamLive,#statusPill{display:none}#panelKiri{width:200px;max-height:55%}#kamera{left:8px;right:8px;transform:none;overflow:auto}#koord{display:none}}
+
+/* header dengan logo besar; latar gading supaya tulisan hitam di logo terbaca */
+#topbar{height:92px}
+.logo{width:auto;height:78px;padding:5px 10px;background:#fbf8f0;border-radius:6px}
+#panelKiri,#panelKanan{top:106px;max-height:calc(100% - 166px)}
+.cesium-infoBox{top:106px}
+@media(max-width:900px){#topbar .title{display:none}#panelKiri{max-height:50%}}
+
+/* panel kiri tidak boleh bergeser ke samping */
+#panelKiri{width:260px;overflow-x:hidden}
+.seg{grid-template-columns:repeat(4,minmax(0,1fr))}.seg button{padding:6px 2px}
+
+.logo{background:none;padding:0;border-radius:0}

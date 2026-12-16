@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IKN Nusantara | Kembaran digital KIPP</title>
+  <link rel="icon" href="logo.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.120/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.120/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=15">
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+
+  <!-- HEADER -->
+  <header id="topbar">
+    <div class="brand">
+      <img class="logo" src="logo.svg?v=15" alt="Nusantara">
+      <div><div class="title">Kawasan Inti Pusat Pemerintahan</div><div class="subtitle">Ibu Kota Nusantara</div></div>
+    </div>
+    <div class="search">
+      <input id="cari" list="daftarGedung" autocomplete="off" data-i18n-ph="cari" placeholder="Cari bangunan...">
+      <datalist id="daftarGedung"></datalist>
+    </div>
+    <div class="right">
+      <span id="statusPill" class="pill wait"><i></i><b id="statusText">Memuat...</b></span>
+      <button id="btnLang" class="chip" title="Bahasa / Language">ID</button>
+    </div>
+  </header>
+
+  <!-- PANEL KIRI -->
+  <aside id="panelKiri" class="panel">
+    <h3 data-i18n="peta_dasar">Peta dasar</h3>
+    <div class="seg" id="basemap">
+      <button data-base="osm" class="on">OSM</button>
+      <button data-base="gelap">Gelap</button>
+      <button data-base="terang">Terang</button>
+      <button data-base="kosong">Polos</button>
+    </div>
+
+    <h3 data-i18n="layer">Layer</h3>
+    <label><input type="checkbox" data-layer="ortho" checked> <span data-i18n="l_ortho">Orthophoto</span></label>
+    <label><input type="checkbox" data-layer="bangunan" checked> <span data-i18n="l_bangunan">Bangunan 3D (LOD1)</span></label>
+    <label><input type="checkbox" data-layer="atap" checked> <span>Atap LOD2 (perkiraan)</span></label>
+    <label><input type="checkbox" data-layer="hillshade"> <span data-i18n="l_hillshade">Hillshade</span></label>
+    <label><input type="checkbox" data-layer="slope"> <span data-i18n="l_slope">Slope (kemiringan)</span></label>
+    <label><input type="checkbox" data-layer="kontur"> <span data-i18n="l_kontur">Kontur</span></label>
+    <label><input type="checkbox" data-layer="udara" checked> <span data-i18n="l_udara">Marker kualitas udara</span></label>
+    <label><input type="checkbox" data-layer="lalin" checked> <span data-i18n="l_lalin">Segmen lalu lintas</span></label>
+    <label><input type="checkbox" data-layer="lalinTile" checked> <span>Lalu lintas semua jalan</span></label>
+
+    <div class="row">
+      <span data-i18n="exag">Tinggi terrain ×</span>
+      <input type="range" id="exag" min="1" max="3" step="0.5" value="1">
+      <b id="exagVal">1</b>
+    </div>
+    <div class="row">
+      <span data-i18n="opa">Opasitas ortho</span>
+      <input type="range" id="opaOrtho" min="0.2" max="1" step="0.1" value="1">
+    </div>
+
+    <h3>Statistik</h3>
+    <div id="statBox" class="muted">-</div>
+
+    <h3>Matahari</h3>
+    <label><input type="checkbox" id="chkSun"> <span>Pencahayaan matahari</span></label>
+    <label><input type="checkbox" id="chkShadow"> <span>Bayangan (berat)</span></label>
+    <div class="row"><span>Jam (WITA)</span><input type="range" id="jamSun" min="0" max="23.5" step="0.5" value="12"><b id="jamVal">12:00</b></div>
+    <div class="muted" id="fasaHari"></div>
+
+    <h3 data-i18n="alat">Alat</h3>
+    <div class="btns">
+      <button id="btnUkur" class="chip" data-i18n="ukur">Ukur jarak</button>
+      <button id="btnHapusUkur" class="chip" data-i18n="hapus">Hapus</button>
+    </div>
+    <div id="hasilUkur" class="muted"></div>
+  </aside>
+
+  <!-- PANEL KANAN -->
+  <aside id="panelKanan" class="panel">
+    <h3><span data-i18n="env">Kondisi real-time</span></h3>
+
+    <div class="card">
+      <div class="card-h"><span data-i18n="cuaca">Cuaca</span> <small>Open-Meteo</small></div>
+      <div class="grid">
+        <div><small data-i18n="suhu">Suhu</small><b id="vTemp">-</b></div>
+        <div><small data-i18n="lembab">Kelembapan</small><b id="vHum">-</b></div>
+        <div><small data-i18n="angin">Angin</small><b id="vWind">-</b></div>
+        <div><small data-i18n="hujan">Hujan</small><b id="vRain">-</b></div>
+      </div>
+      <svg id="chTemp" class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg>
+      <small class="cap" data-i18n="cap_suhu">Suhu 12 jam terakhir &amp; 12 jam ke depan</small>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span data-i18n="udara">Kualitas udara</span> <small>Open-Meteo AQ</small></div>
+      <div class="grid">
+        <div><small>PM2.5</small><b id="vPm25">-</b></div>
+        <div><small>PM10</small><b id="vPm10">-</b></div>
+        <div><small>US AQI</small><b id="vAqi">-</b></div>
+        <div><small data-i18n="kategori">Kategori</small><b id="vAqiCat">-</b></div>
+      </div>
+      <svg id="chPm" class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"></svg>
+      <small class="cap" data-i18n="cap_pm">PM2.5 12 jam terakhir &amp; 12 jam ke depan</small>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span>Cuaca lanjutan</span> <small>Open-Meteo</small></div>
+      <div class="grid">
+        <div><small>Tekanan</small><b id="vPres">-</b></div>
+        <div><small>Tutupan awan</small><b id="vCloud">-</b></div>
+        <div><small>Arah angin</small><b><span id="vWdir">-</span> <span id="arrow" class="arrow">➤</span></b></div>
+        <div><small>Hembusan</small><b id="vGust">-</b></div>
+        <div><small>Peluang hujan</small><b id="vPop">-</b></div>
+        <div><small>UV maks hari ini</small><b id="vUv">-</b></div>
+        <div><small>Matahari terbit</small><b id="vSunrise">-</b></div>
+        <div><small>Matahari terbenam</small><b id="vSunset">-</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span>Gempa terbaru</span> <small>BMKG</small></div>
+      <div class="grid">
+        <div><small>Magnitudo</small><b id="vMag">-</b></div>
+        <div><small>Kedalaman</small><b id="vDep">-</b></div>
+        <div><small>Waktu</small><b id="vGTime" style="font-size:12px">-</b></div>
+        <div><small>Jarak dari IKN</small><b id="vGDist">-</b></div>
+      </div>
+      <small class="cap" id="vGWil">-</small>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span data-i18n="lalin">Lalu lintas</span> <small>TomTom</small></div>
+      <div class="grid">
+        <div><small data-i18n="kec">Kecepatan</small><b id="vSpeed">-</b></div>
+        <div><small data-i18n="kondisi">Kondisi</small><b id="vTraffic">-</b></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <button id="btnRefresh" class="chip" data-i18n="segarkan">Segarkan</button>
+      <small><span data-i18n="update">Diperbarui</span>: <span id="vUpdated">-</span></small>
+      <small id="vStatus" class="muted"></small>
+    </div>
+  </aside>
+
+  <!-- LEGENDA -->
+  <div id="legenda" class="panel">
+    <h3 data-i18n="legenda">Legenda</h3>
+    <div class="lg"><i style="background:#3b82f6"></i><span data-i18n="j_pem">Pemerintahan</span></div>
+    <div class="lg"><i style="background:#f59e0b"></i><span data-i18n="j_hun">Hunian</span></div>
+    <div class="lg"><i style="background:#10b981"></i><span data-i18n="j_fas">Fasilitas umum</span></div>
+    <div class="lg"><i style="background:#9ca3af"></i><span data-i18n="j_lain">Lainnya</span></div>
+    <div class="ramp" id="rampSlope" hidden>
+      <small data-i18n="slope_lbl">Slope (°)</small>
+      <div class="bar"></div><div class="bar-l"><span>0</span><span>45</span></div>
+    </div>
+  </div>
+
+  <!-- TOMBOL KAMERA -->
+  <div id="kamera">
+    <button class="chip" id="btnHome" data-i18n="home">Beranda</button>
+    <button class="chip" id="btnTop" data-i18n="top">Atas</button>
+    <button class="chip" id="btnMiring" data-i18n="miring">Miring</button>
+    <button class="chip" id="btnPutar" data-i18n="putar">Putar</button>
+  </div>
+
+  <div id="koord"></div>
+
+  <script src="config.js?v=10"></script>
+  <script src="config.lokal.js"></script>
+  <script src="atap.js?v=10"></script>
+  <script src="app.js?v=20"></script>
+  <script src="hidup.js?v=10"></script>
+  <script src="tambahan.js?v=15"></script>
+  <script src="fitur.js?v=15"></script>
+  <script src="simulasi.js?v=12"></script>
+  <script src="surya.js?v=13"></script>
+  <script src="jendela.js?v=18"></script>
+  <script src="analisis.js?v=20"></script>
+</body>
+</html>
