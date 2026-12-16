@@ -1,7 +1,7 @@
 // config.js — SEMUA pengaturan yang perlu kamu ganti ada di file ini.
 const CONFIG = {
   // Token dari Cesium ion (Access Tokens). Buat token baca-saja dan batasi URL-nya.
-  ionToken:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjZnNlpiajBEMV9Zdl8xVTQiLCJqdGkiOiIzM2NlNDJjZC1kMWZhLTRkMDEtOTcxNy00MmNiOTFiNzEzZjMiLCJpZCI6NTY3ODcyLCJzdWIiOiJicmlnaXR0YWR5YWhheXVhcmphbnRpIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6ImRpZ2l0YWwtdHdpbi1pa24iLCJpYXQiOjE3OTc0MTQzNDh9.OyTP0TnEAPKRIKWBSDM4Nz1KHucS7A7vs6D83UyE_CU",
+  ionToken:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6ImR4VnJMSTRLaWVxRVJGam8iLCJqdGkiOiIzM2NlNDJjZC1kMWZhLTRkMDEtOTcxNy00MmNiOTFiNzEzZjMiLCJpZCI6NTY3ODcyLCJzdWIiOiJicmlnaXR0YWR5YWhheXVhcmphbnRpIiwiaXNzIjoiaHR0cHM6Ly9hcGkuY2VzaXVtLmNvbSIsImF1ZCI6ImRpZ2l0YWwtdHdpbi1pa24iLCJpYXQiOjE3OTc0MjE0MDR9.P6UFhbQQgJ0ileQSb1A3TtVGzi7KIGzDRlj-5RSjC38",
 
   // Asset ID dari Cesium ion (angka yang tampil di daftar "My Assets").
   // Isi 0 kalau layer itu belum ada -> layer dilewati.
